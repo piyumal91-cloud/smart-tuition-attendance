@@ -1,1 +1,61 @@
 
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Tuition Attendance</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#eef2ff;margin:0;padding:18px;color:#172554}
+.container{max-width:450px;margin:auto;background:white;padding:20px;border-radius:18px;box-shadow:0 4px 15px #0002}
+h2{text-align:center;color:#1d4ed8}
+button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:10px;background:#2563eb;color:white;font-size:16px}
+#reader{width:100%;margin-top:15px}
+#result{padding:12px;background:#eff6ff;border-radius:10px;margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Smart Tuition Attendance</h2>
+<p style="text-align:center">QR Code Scan කර පැමිණීම සටහන් කරන්න</p>
+<button onclick="startScanner()">📷 Start QR Scanner</button>
+<button onclick="stopScanner()">Stop Scanner</button>
+<div id="reader"></div>
+<div id="result">Scanner එක ආරම්භ කිරීමට බොත්තම ඔබන්න.</div>
+</div>
+<script>
+let scanner=null;
+let running=false;
+let lastCode="";
+async function startScanner(){
+ if(running)return;
+ try{
+  scanner=new Html5Qrcode("reader");
+  await scanner.start(
+   {facingMode:"environment"},
+   {fps:10,qrbox:{width:230,height:230}},
+   async function(decodedText){
+    if(decodedText===lastCode)return;
+    lastCode=decodedText;
+    document.getElementById("result").innerText="QR Code: "+decodedText;
+    await stopScanner();
+   },
+   function(){}
+  );
+  running=true;
+ }catch(e){
+  document.getElementById("result").innerText="Camera Error: "+e;
+ }
+}
+async function stopScanner(){
+ if(scanner && running){
+  await scanner.stop();
+  scanner.clear();
+  running=false;
+ }
+}
+</script>
+</body>
+</html>
+
