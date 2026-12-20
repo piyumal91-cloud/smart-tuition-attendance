@@ -10,52 +10,165 @@
 body{font-family:Arial,sans-serif;background:#eef2ff;margin:0;padding:18px;color:#172554}
 .container{max-width:450px;margin:auto;background:white;padding:20px;border-radius:18px;box-shadow:0 4px 15px #0002}
 h2{text-align:center;color:#1d4ed8}
-button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:10px;background:#2563eb;color:white;font-size:16px}
+select,button{width:100%;padding:14px;margin:7px 0;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
+button{background:#2563eb;color:white;border:0}
 #reader{width:100%;margin-top:15px}
-#result{padding:12px;background:#eff6ff;border-radius:10px;margin-top:12px;text-align:center}
+#result{padding:12px;background:#eff6ff;border-radius:10px;margin-top:12px;text-align:center;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <div class="container">
 <h2>Smart Tuition Attendance</h2>
-<p style="text-align:center">QR Code Scan කර පැමිණීම සටහන් කරන්න</p>
-<button onclick="startScanner()">📷 Start QR Scanner</button>
+<p style="text-align:center">පැමිණීම සටහන් කිරීම</p>
+
+<label>Institute තෝරන්න</label>
+<select id="institute">
+<option value="Rainbow">Rainbow</option>
+<option value="SMP">SMP</option>
+</select>
+
+<label>Grade තෝරන්න</label>
+<select id="grade">
+<option value="6">Grade 6</option>
+<option value="7">Grade 7</option>
+<option value="8">Grade 8</option>
+<option value="9">Grade 9</option>
+<option value="10">Grade 10</option>
+<option value="11">Grade 11</option>
+</select>
+
+<button id="startBtn" onclick="startScanner()">📷 Start QR Scanner</button>
 <button onclick="stopScanner()">Stop Scanner</button>
+
 <div id="reader"></div>
 <div id="result">Scanner එක ආරම්භ කිරීමට බොත්තම ඔබන්න.</div>
 </div>
+
 <script>
-let scanner=null;
-let running=false;
-let lastCode="";
-async function startScanner(){
- if(running)return;
- try{
-  scanner=new Html5Qrcode("reader");
-  await scanner.start(
-   {facingMode:"environment"},
-   {fps:10,qrbox:{width:230,height:230}},
-   async function(decodedText){
-    if(decodedText===lastCode)return;
-    lastCode=decodedText;
-    document.getElementById("result").innerText="QR Code: "+decodedText;
-    await stopScanner();
-   },
-   function(){}
-  );
-  running=true;
- }catch(e){
-  document.getElementById("result").innerText="Camera Error: "+e;
- }
+const API_URL = "https://script.google.com/macros/s/AKfycbzAf_YEx1oQNwASjriuEguVWSKdnd7IoiOexZZL47v1nvEXs4qQZW03UEjsPajkjB3OOQ/exec";
+
+let scanner = null;
+let running = false;
+let processing = false;
+
+function showResult(message) {
+  document.getElementById("result").innerText = message;
 }
-async function stopScanner(){
- if(scanner && running){
-  await scanner.stop();
-  scanner.clear();
-  running=false;
- }
+
+async function startScanner() {
+  if (running || processing) return;
+
+  try {
+    scanner = new Html5Qrcode("reader");
+
+    await scanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 230, height: 230 } },
+      async function(decodedText) {
+        if (processing) return;
+        processing = true;
+
+        await stopScanner();
+        await sendAttendance(decodedText);
+      },
+      function() {}
+    );
+
+    running = true;
+    showResult("QR Code එක Scan කරන්න.");
+  } catch (error) {
+    showResult("Camera Error: " + error);
+    processing = false;
+  }
+}
+
+async function stopScanner() {
+  if (scanner && running) {
+    await scanner.stop();
+    scanner.clear();
+    running = false;
+  }
+}
+
+function sendAttendance(decodedText) {
+  let token = "";
+
+  try {
+    const qrUrl = new URL(decodedText);
+    token = qrUrl.searchParams.get("token") || "";
+  } catch (error) {
+    showResult("වැරදි QR Code එකක්. නැවත උත්සාහ කරන්න.");
+    processing = false;
+    return;
+  }
+
+  if (!token) {
+    showResult("QR Code එකේ Student Token එක නැහැ.");
+    processing = false;
+    return;
+  }
+
+  showResult("පැමිණීම සටහන් කරමින්...");
+
+  const institute = document.getElementById("institute").value;
+  const grade = document.getElementById("grade").value;
+
+  const callbackName = "attendanceCallback_" + Date.now();
+
+  const script = document.createElement("script");
+  const params = new URLSearchParams({
+    action: "markAttendance",
+    token: token,
+    institute: institute,
+    grade: grade,
+    callback: callbackName
+  });
+
+  let finished = false;
+
+  function cleanup() {
+    if (finished) return;
+    finished = true;
+    delete window[callbackName];
+    script.remove();
+    clearTimeout(timer);
+  }
+
+  window[callbackName] = function(response) {
+    cleanup();
+
+    if (response.success) {
+      const d = response.data;
+      showResult(
+        "✅ පැමිණීම සාර්ථකයි!\n\n" +
+        "නම: " + d.studentName + "\n" +
+        "Institute: " + d.institute + "\n" +
+        "Grade: " + d.grade + "\n" +
+        "දිනය: " + d.date + "\n" +
+        "වේලාව: " + d.time
+      );
+    } else {
+      showResult("❌ " + response.message);
+    }
+
+    processing = false;
+  };
+
+  const timer = setTimeout(function() {
+    cleanup();
+    showResult("සම්බන්ධතාවයේ දෝෂයක්. නැවත උත්සාහ කරන්න.");
+    processing = false;
+  }, 20000);
+
+  script.onerror = function() {
+    cleanup();
+    showResult("Server එකට සම්බන්ධ වීමට නොහැකි වුණා.");
+    processing = false;
+  };
+
+  script.src = API_URL + "?" + params.toString();
+  document.body.appendChild(script);
 }
 </script>
 </body>
 </html>
-
