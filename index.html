@@ -1,394 +1,337 @@
-
 <!DOCTYPE html>
 <html lang="si">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="./">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>SMART HISTORY Attendance System</title>
+  <title>SMART HISTORY Attendance System</title>
 
-<meta name="description" content="Smart Tuition Student Attendance QR Scanner">
+  <meta name="theme-color" content="#173B70">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SMART HISTORY">
 
-<!-- PWA Settings -->
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png"
+        href="https://piyumal91-cloud.github.io/smart-tuition-attendance/icon-192.png">
+  <link rel="apple-touch-icon"
+        href="https://piyumal91-cloud.github.io/smart-tuition-attendance/icon-192.png">
 
-<meta name="theme-color" content="#173B70">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
-<!-- QR Scanner Library -->
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-<style>
-* {
-  box-sizing: border-box;
-}
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
 
-body {
-  font-family: Arial, sans-serif;
-  background: #eef2ff;
-  margin: 0;
-  padding: 18px;
-  color: #172554;
-}
+    .container {
+      max-width: 450px;
+      margin: 20px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.10);
+      text-align: center;
+    }
 
-.container {
-  max-width: 450px;
-  margin: 20px auto;
-  background: white;
-  padding: 20px;
-  border-radius: 18px;
-  box-shadow: 0 4px 15px #0002;
-}
+    .app-icon {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
 
-h2 {
-  text-align: center;
-  color: #1d4ed8;
-}
+    h2 {
+      color: #173B70;
+      margin-top: 5px;
+    }
 
-select, button {
-  width: 100%;
-  padding: 14px;
-  margin: 7px 0;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  font-size: 16px;
-}
+    label {
+      display: block;
+      text-align: left;
+      margin: 15px 0 6px;
+      font-weight: bold;
+    }
 
-button {
-  background: #2563eb;
-  color: white;
-  border: 0;
-  cursor: pointer;
-}
+    select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 16px;
+      background: white;
+    }
 
-button:disabled {
-  background: #94a3b8;
-}
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 9px;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+      background: #173B70;
+      cursor: pointer;
+    }
 
-#reader {
-  width: 100%;
-  margin-top: 15px;
-}
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
-#result {
-  padding: 12px;
-  background: #eff6ff;
-  border-radius: 10px;
-  margin-top: 12px;
-  text-align: center;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
+    #stopButton {
+      background: #dc2626;
+    }
 
-.app-icon {
-  display: block;
-  width: 85px;
-  height: 85px;
-  object-fit: contain;
-  margin: 0 auto 10px;
-}
-</style>
+    #reader {
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    #status {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .footer {
+      margin-top: 20px;
+      color: #64748b;
+      font-size: 12px;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="container">
-
-<img src="./icon-192.png" class="app-icon" alt="App Icon">
-
-<h2>SMART HISTORY</h2>
-
-<p style="text-align:center">
-පැමිණීම සටහන් කිරීම
-</p>
-
-<label>Institute තෝරන්න</label>
-
-<select id="institute">
-  <option value="Rainbow">Rainbow</option>
-  <option value="SMP">SMP</option>
-</select>
-
-<label>Grade තෝරන්න</label>
-
-<select id="grade">
-  <option value="6">Grade 6</option>
-  <option value="7">Grade 7</option>
-  <option value="8">Grade 8</option>
-  <option value="9">Grade 9</option>
-  <option value="10">Grade 10</option>
-  <option value="11">Grade 11</option>
-</select>
-
-<button id="startBtn" onclick="startScanner()">
-📷 Start QR Scanner
-</button>
-
-<button onclick="stopScanner()">
-Stop Scanner
-</button>
-
-<div id="reader"></div>
-
-<div id="result">
-Scanner එක ආරම්භ කිරීමට බොත්තම ඔබන්න.
-</div>
-
-</div>
-
-<script>
-
-const API_URL = "https://script.google.com/macros/s/AKfycbzAf_YEx1oQNwASjriuEguVWSKdnd7IoiOexZZL47v1nvEXs4qQZW03UEjsPajkjB3OOQ/exec";
-
-let scanner = null;
-let running = false;
-let processing = false;
-
-function showResult(message) {
-  document.getElementById("result").innerText = message;
-}
-
-async function startScanner() {
-
-  if (running || processing) return;
-
-  if (typeof Html5Qrcode === "undefined") {
-    showResult("QR Scanner Library එක Load වුණේ නැහැ. Internet පරීක්ෂා කරන්න.");
-    return;
-  }
-
-  try {
-
-    scanner = new Html5Qrcode("reader");
-
-    await scanner.start(
-      { facingMode: "environment" },
-      {
-        fps: 10,
-        qrbox: {
-          width: 230,
-          height: 230
-        }
-      },
-
-      async function(decodedText) {
-
-        if (processing) return;
-
-        processing = true;
-
-        try {
-          await stopScanner();
-          sendAttendance(decodedText);
-        } catch (error) {
-          showResult("Scanner Error: " + error);
-          processing = false;
-        }
-
-      },
-
-      function(errorMessage) {}
-
-    );
-
-    running = true;
-
-    showResult("QR Code එක Scan කරන්න.");
-
-  } catch (error) {
-
-    showResult("Camera Error: " + error);
-    running = false;
-    processing = false;
-
-  }
-
-}
-
-async function stopScanner() {
-
-  if (scanner && running) {
-
-    await scanner.stop();
-
-    scanner.clear();
-
-    running = false;
-
-  }
-
-}
-
-function sendAttendance(decodedText) {
-
-  let token = "";
-
-  try {
-
-    const qrUrl = new URL(decodedText);
-
-    token = qrUrl.searchParams.get("token") || "";
-
-  } catch (error) {
-
-    showResult("වැරදි QR Code එකක්. නැවත උත්සාහ කරන්න.");
-
-    processing = false;
-
-    return;
-
-  }
-
-  if (!token) {
-
-    showResult("QR Code එකේ Student Token එක නැහැ.");
-
-    processing = false;
-
-    return;
-
-  }
-
-  showResult("පැමිණීම සටහන් කරමින්...");
-
-  const institute =
-    document.getElementById("institute").value;
-
-  const grade =
-    document.getElementById("grade").value;
-
-  const callbackName =
-    "attendanceCallback_" + Date.now();
-
-  const script = document.createElement("script");
-
-  const params = new URLSearchParams({
-
-    action: "markAttendance",
-    token: token,
-    institute: institute,
-    grade: grade,
-    callback: callbackName
-
-  });
-
-  let finished = false;
-
-  let timer;
-
-  function cleanup() {
-
-    if (finished) return;
-
-    finished = true;
-
-    delete window[callbackName];
-
-    script.remove();
-
-    clearTimeout(timer);
-
-  }
-
-  window[callbackName] = function(response) {
-
-    cleanup();
-
-    if (response.success) {
-
-      const d = response.data;
-
-      showResult(
-
-        "✅ පැමිණීම සාර්ථකයි!\n\n" +
-
-        "නම: " + d.studentName + "\n" +
-
-        "Institute: " + d.institute + "\n" +
-
-        "Grade: " + d.grade + "\n" +
-
-        "දිනය: " + d.date + "\n" +
-
-        "වේලාව: " + d.time
-
-      );
-
-    } else {
-
-      showResult("❌ " + response.message);
-
+  <div class="container">
+
+    <img
+      src="https://piyumal91-cloud.github.io/smart-tuition-attendance/icon-192.png"
+      class="app-icon"
+      alt="SMART HISTORY Logo"
+    >
+
+    <h2>SMART HISTORY</h2>
+    <p>Student Attendance Management System</p>
+
+    <label for="institute">Institute</label>
+    <select id="institute">
+      <option value="Rainbow">Rainbow</option>
+      <option value="SMP">SMP</option>
+    </select>
+
+    <label for="grade">Grade</label>
+    <select id="grade">
+      <option value="6">Grade 6</option>
+      <option value="7">Grade 7</option>
+      <option value="8">Grade 8</option>
+      <option value="9">Grade 9</option>
+      <option value="10">Grade 10</option>
+      <option value="11">Grade 11</option>
+    </select>
+
+    <button id="startButton" onclick="startScanner()">
+      Start QR Scanner
+    </button>
+
+    <button id="stopButton" onclick="stopScanner()" disabled>
+      Stop Scanner
+    </button>
+
+    <div id="reader"></div>
+
+    <div id="status">
+      Scanner Ready
+    </div>
+
+    <div class="footer">
+      SMART HISTORY Attendance System
+    </div>
+
+  </div>
+
+  <script>
+    const API_URL =
+      "https://script.google.com/macros/s/AKfycbzAf_YEx1oQNwASjriuEguVWSKdnd7IoiOexZZL47v1nvEXs4qQZW03UEjsPajkjB3OOQ/exec";
+
+    let scanner = null;
+    let running = false;
+    let processing = false;
+
+    function showStatus(message, color) {
+      const status = document.getElementById("status");
+      status.textContent = message;
+
+      if (color) {
+        status.style.background = color;
+      }
     }
 
-    processing = false;
+    async function startScanner() {
+      if (running) return;
 
-  };
+      if (!navigator.mediaDevices ||
+          !navigator.mediaDevices.getUserMedia) {
+        showStatus("Camera is not supported by this browser.", "#fee2e2");
+        return;
+      }
 
-  timer = setTimeout(function() {
+      try {
+        showStatus("Opening camera...", "#dbeafe");
 
-    cleanup();
+        scanner = new Html5Qrcode("reader");
 
-    showResult(
-      "සම්බන්ධතාවයේ දෝෂයක්. නැවත උත්සාහ කරන්න."
-    );
-
-    processing = false;
-
-  }, 20000);
-
-  script.onerror = function() {
-
-    cleanup();
-
-    showResult(
-      "Server එකට සම්බන්ධ වීමට නොහැකි වුණා."
-    );
-
-    processing = false;
-
-  };
-
-  script.src = API_URL + "?" + params.toString();
-
-  document.body.appendChild(script);
-
-}
-
-/* PWA Service Worker Registration */
-
-if ("serviceWorker" in navigator) {
-
-  window.addEventListener("load", function() {
-
-    navigator.serviceWorker.register("./service-worker.js")
-
-      .then(function(registration) {
-
-        console.log(
-          "Service Worker Registered:",
-          registration.scope
+        await scanner.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: { width: 250, height: 250 }
+          },
+          onScanSuccess,
+          function () {}
         );
 
-      })
+        running = true;
 
-      .catch(function(error) {
+        document.getElementById("startButton").disabled = true;
+        document.getElementById("stopButton").disabled = false;
 
-        console.log(
-          "Service Worker Error:",
-          error
+        showStatus("Camera Started. Scan a QR Code.", "#dcfce7");
+
+      } catch (error) {
+        console.error(error);
+
+        showStatus(
+          "Camera Error: " + error.message +
+          " — Allow camera permission and try again.",
+          "#fee2e2"
+        );
+      }
+    }
+
+    async function stopScanner() {
+      if (!scanner || !running) return;
+
+      try {
+        await scanner.stop();
+        await scanner.clear();
+
+        running = false;
+        scanner = null;
+
+        document.getElementById("startButton").disabled = false;
+        document.getElementById("stopButton").disabled = true;
+
+        showStatus("Scanner Stopped.", "#e2e8f0");
+
+      } catch (error) {
+        console.error(error);
+        showStatus("Unable to stop scanner: " + error.message, "#fee2e2");
+      }
+    }
+
+    async function onScanSuccess(decodedText) {
+      if (processing) return;
+
+      processing = true;
+
+      try {
+        showStatus("QR Code Detected. Processing...", "#dbeafe");
+
+        let token = decodedText.trim();
+
+        // QR එක URL එකක් නම් එහි token එක ලබාගන්නවා.
+        try {
+          const qrUrl = new URL(decodedText);
+
+          if (qrUrl.searchParams.get("token")) {
+            token = qrUrl.searchParams.get("token");
+          }
+        } catch (error) {
+          // QR එක සාමාන්‍ය token එකක් නම් එය භාවිතා කරනවා.
+        }
+
+        await stopScanner();
+
+        sendAttendance(token);
+
+      } catch (error) {
+        console.error(error);
+        showStatus("QR Scan Error: " + error.message, "#fee2e2");
+        processing = false;
+      }
+    }
+
+    function sendAttendance(token) {
+      const institute =
+        document.getElementById("institute").value;
+
+      const grade =
+        document.getElementById("grade").value;
+
+      const callbackName =
+        "attendanceCallback_" + Date.now();
+
+      const script = document.createElement("script");
+
+      window[callbackName] = function(response) {
+        showStatus(
+          response.message || "Attendance request completed.",
+          response.success ? "#dcfce7" : "#fee2e2"
         );
 
+        delete window[callbackName];
+        script.remove();
+        processing = false;
+      };
+
+      const params = new URLSearchParams({
+        action: "markAttendance",
+        token: token,
+        institute: institute,
+        grade: grade,
+        callback: callbackName
       });
 
-  });
+      script.src = API_URL + "?" + params.toString();
 
-}
+      script.onerror = function() {
+        showStatus("Attendance server connection failed.", "#fee2e2");
+        delete window[callbackName];
+        script.remove();
+        processing = false;
+      };
 
-</script>
+      document.body.appendChild(script);
+    }
+
+    // PWA Service Worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./service-worker.js")
+          .then(function() {
+            console.log("Service Worker Registered");
+          })
+          .catch(function(error) {
+            console.log("Service Worker Error:", error);
+          });
+      });
+    }
+  </script>
 
 </body>
 </html>
