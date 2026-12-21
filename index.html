@@ -1,11 +1,17 @@
-
+```html
 <!DOCTYPE html>
 <html lang="si">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Tuition Attendance</title>
+
+<title>SMART HISTORY Attendance System</title>
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#173B70">
+
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
 <style>
 body{font-family:Arial,sans-serif;background:#eef2ff;margin:0;padding:18px;color:#172554}
 .container{max-width:450px;margin:auto;background:white;padding:20px;border-radius:18px;box-shadow:0 4px 15px #0002}
@@ -13,12 +19,15 @@ h2{text-align:center;color:#1d4ed8}
 select,button{width:100%;padding:14px;margin:7px 0;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
 button{background:#2563eb;color:white;border:0}
 #reader{width:100%;margin-top:15px}
-#result{padding:12px;background:#eff6ff;border-radius:10px;margin-top:12px;text-align:center;overflow-wrap:anywhere}
+#result{padding:12px;background:#eff6ff;border-radius:10px;margin-top:12px;text-align:center;overflow-wrap:anywhere;white-space:pre-line}
 </style>
 </head>
+
 <body>
+
 <div class="container">
-<h2>Smart Tuition Attendance</h2>
+
+<h2>SMART HISTORY</h2>
 <p style="text-align:center">පැමිණීම සටහන් කිරීම</p>
 
 <label>Institute තෝරන්න</label>
@@ -42,9 +51,11 @@ button{background:#2563eb;color:white;border:0}
 
 <div id="reader"></div>
 <div id="result">Scanner එක ආරම්භ කිරීමට බොත්තම ඔබන්න.</div>
+
 </div>
 
 <script>
+
 const API_URL = "https://script.google.com/macros/s/AKfycbzAf_YEx1oQNwASjriuEguVWSKdnd7IoiOexZZL47v1nvEXs4qQZW03UEjsPajkjB3OOQ/exec";
 
 let scanner = null;
@@ -76,6 +87,7 @@ async function startScanner() {
 
     running = true;
     showResult("QR Code එක Scan කරන්න.");
+
   } catch (error) {
     showResult("Camera Error: " + error);
     processing = false;
@@ -91,6 +103,7 @@ async function stopScanner() {
 }
 
 function sendAttendance(decodedText) {
+
   let token = "";
 
   try {
@@ -116,6 +129,7 @@ function sendAttendance(decodedText) {
   const callbackName = "attendanceCallback_" + Date.now();
 
   const script = document.createElement("script");
+
   const params = new URLSearchParams({
     action: "markAttendance",
     token: token,
@@ -135,10 +149,13 @@ function sendAttendance(decodedText) {
   }
 
   window[callbackName] = function(response) {
+
     cleanup();
 
     if (response.success) {
+
       const d = response.data;
+
       showResult(
         "✅ පැමිණීම සාර්ථකයි!\n\n" +
         "නම: " + d.studentName + "\n" +
@@ -147,6 +164,7 @@ function sendAttendance(decodedText) {
         "දිනය: " + d.date + "\n" +
         "වේලාව: " + d.time
       );
+
     } else {
       showResult("❌ " + response.message);
     }
@@ -169,6 +187,20 @@ function sendAttendance(decodedText) {
   script.src = API_URL + "?" + params.toString();
   document.body.appendChild(script);
 }
+
+/* Service Worker Registration */
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(function(error) {
+        console.log("Service Worker Error:", error);
+      });
+  });
+}
+
 </script>
+
 </body>
 </html>
+```
