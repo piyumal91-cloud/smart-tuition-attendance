@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>SMART HISTORY Dashboard</title>
+
+<link rel="manifest" href="../dashboard-manifest.json">
+<meta name="theme-color" content="#173B70">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background:#eef2ff;
+  color:#172554;
+}
+
+.container{
+  max-width:450px;
+  margin:25px auto;
+  background:white;
+  padding:25px;
+  border-radius:20px;
+  box-shadow:0 4px 18px #0002;
+}
+
+h2{text-align:center;color:#173B70}
+
+p{text-align:center}
+
+button{
+  width:100%;
+  padding:16px;
+  margin:9px 0;
+  border:0;
+  border-radius:12px;
+  background:#173B70;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>SMART HISTORY</h2>
+<p>Attendance Management Dashboard</p>
+
+<button onclick="openDashboard()">
+📊 Open Main Dashboard
+</button>
+
+<button onclick="openScanner()">
+📷 QR Scanner
+</button>
+
+</div>
+
+<script>
+
+const DASHBOARD_URL =
+"https://script.google.com/macros/s/AKfycbzAf_YEx1oQNwASjriuEguVWSKdnd7IoiOexZZL47v1nvEXs4qQZW03UEjsPajkjB3OOQ/exec";
+
+const SCANNER_URL =
+"https://piyumal91-cloud.github.io/smart-tuition-attendance/";
+
+function openDashboard(){
+  window.location.href = DASHBOARD_URL;
+}
+
+function openScanner(){
+  window.location.href = SCANNER_URL;
+}
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register(
+      "../dashboard-sw.js",
+      {scope:"./"}
+    ).catch(function(error){
+      console.log("Service Worker Error:",error);
+    });
+  });
+}
+
+</script>
+
+</body>
+</html>
